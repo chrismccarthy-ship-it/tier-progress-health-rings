@@ -98,6 +98,36 @@
                 <default>false</default>
                 <label>Treasury Live</label>
             </value>
+            <!-- Mortgage program: loan origination milestones. "Verified
+                 Approval" is a fully underwritten pre-approval, as opposed to
+                 a prequalification off stated income and a soft credit pull.
+                 "Clear to Close" is the underwriter releasing the file once
+                 every condition is satisfied. -->
+            <value>
+                <fullName>Prequalified</fullName>
+                <default>false</default>
+                <label>Prequalified</label>
+            </value>
+            <value>
+                <fullName>Verified Approval</fullName>
+                <default>false</default>
+                <label>Verified Approval</label>
+            </value>
+            <value>
+                <fullName>Conditional Approval</fullName>
+                <default>false</default>
+                <label>Conditional Approval</label>
+            </value>
+            <value>
+                <fullName>Clear to Close</fullName>
+                <default>false</default>
+                <label>Clear to Close</label>
+            </value>
+            <value>
+                <fullName>Funded</fullName>
+                <default>false</default>
+                <label>Funded</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

@@ -26,6 +26,14 @@ exactly what is still outstanding to get there.
 
 Click any arc — or any legend row — to filter the list to that category.
 
+Five programmes ship with it: partner tiering, broker-dealer producer
+levels, indirect auto lending statuses, commercial bank onboarding, and
+mortgage origination. The last of those comes with a document scanner that
+reads the files attached to a record, matches them against the checklist,
+and reports what is still missing — including the difference between a
+document that never arrived and one that arrived unreadable. See
+[Reading documents off a record](#reading-documents-off-a-record).
+
 Self-contained SFDX project. No managed packages, no external services, no
 dependencies beyond a standard Salesforce org with Accounts.
 
@@ -38,6 +46,7 @@ dependencies beyond a standard Salesforce org with Accounts.
 - [Field reference](#field-reference)
 - [Tier programmes](#tier-programmes)
 - [The rings](#the-rings)
+- [Reading documents off a record](#reading-documents-off-a-record)
 - [Placing the component](#placing-the-component)
 - [Deploying](#deploying)
 - [Seeding demo data](#seeding-demo-data)
@@ -175,11 +184,24 @@ at a Partner level.
 | `Is_Complete__c` | Formula (Checkbox) | `Progress_Percent__c >= 100` |
 | `Weighted_Progress__c` | Formula (Number) | `Weight × Progress ÷ 100`; rolled up to the parent |
 
+Six more exist for document scanning. All optional — an item with no
+`Document_Keywords__c` is simply never looked at by the scanner. See
+[Reading documents off a record](#reading-documents-off-a-record).
+
+| Field | Type | Notes |
+|---|---|---|
+| `Document_Keywords__c` | Text(255) | Comma-separated terms identifying the document. Any one matching is enough. Blank means the scanner ignores the item |
+| `Extraction_Pattern__c` | Text(255) | Regex with one capture group, to read a figure into `Current_Value__c`. Numeric items only |
+| `Evidence_File_Name__c` | Text(255) | Written by the scanner: the file it accepted |
+| `Evidence_File_Id__c` | Text(18) | `ContentDocumentId` of that file. Text, not a lookup — `ContentDocument` cannot be a custom lookup target |
+| `Extraction_Notes__c` | Long Text(2000) | What the scanner did and why, written on misses as well as hits |
+| `Last_Scanned__c` | DateTime | Null on items the scanner ignores, so they do not read as checked |
+
 ---
 
 ## Tier programmes
 
-`Program__c` says which ladder a record climbs. All four share one picklist
+`Program__c` says which ladder a record climbs. All five share one picklist
 for the level.
 
 | Programme | Levels, low to high |
@@ -188,6 +210,7 @@ for the level.
 | **Brokerage** | Registered Rep → Producer → Premier Producer → President's Council → Chairman's Circle |
 | **Dealer** | Approved Dealer → Preferred Dealer → Premier Dealer → Elite Dealer → President's Club |
 | **Commercial Banking** | Applicant → Onboarding → Treasury Live |
+| **Mortgage** | Prequalified → Verified Approval → Conditional Approval → Clear to Close → Funded |
 
 Brokerage uses the producer-recognition language common to broker-dealers
 and wealth managers, keyed on production and AUM. Dealer uses indirect auto
@@ -199,6 +222,13 @@ onboarding gates rather than a metrics climb. It shows that the same ring
 works for a journey: the arcs become phases, and "what is still outstanding"
 becomes the implementation checklist.
 
+Mortgage goes further in the same direction. Between a prequalification and
+a clear to close, almost nothing is a metric — it is a list of documents
+somebody has not sent yet. `Current_Tier__c` adds **Application Started**
+for the state a borrower sits in once the application exists but nothing has
+been verified. This is the one programme with a scanner behind it; see
+[Reading documents off a record](#reading-documents-off-a-record).
+
 Categories follow the programme, three per family so the ring always
 resolves to three arcs:
 
@@ -207,8 +237,13 @@ resolves to three arcs:
 | Partner | Adoption / Engagement / Advocacy |
 | Brokerage, Dealer | Production / Compliance / Relationship |
 | Commercial Banking | Compliance / Implementation / Integration |
+| Mortgage | Borrower / Assets / Property |
 
-### Adding a fifth programme
+The mortgage three are how the people who process a loan file already divide
+it up, so the arcs match what an underwriter is thinking about rather than
+imposing a new vocabulary on them.
+
+### Adding another programme
 
 Four edits:
 
@@ -223,9 +258,14 @@ If the programme needs new categories, also add them to `Category__c`, to
 `CATEGORY_COLORS` in the LWC (arc colour).
 
 **Watch the 255-character cap.** Both the validation rule's `errorMessage`
-*and* its `description` are capped at 255 — tighter than it looks once a
-fifth ladder is spelled out, and a breach fails the whole deploy. See
-[Troubleshooting](#troubleshooting).
+*and* its `description` are capped at 255, and a breach fails the whole
+deploy. See [Troubleshooting](#troubleshooting).
+
+With five ladders spelled out, `errorMessage` is at **248 of 255**. A sixth
+will not fit. Shorten the message to the pattern rather than the full list
+when that day comes — something like "each programme has its own ladder;
+check Next Tier against Programme" — because the enumeration is what is
+about to run out of room, not the sentence.
 
 ---
 
@@ -262,6 +302,102 @@ regardless of the operating system setting, so a `prefers-color-scheme`
 block turns the text light on a white card for every user whose OS is in
 dark mode. Styling hooks follow Salesforce instead, which also means the
 component picks up SLDS 2 dark mode for free wherever an org enables it.
+
+---
+
+## Reading documents off a record
+
+`TierDocumentScanner` reads the files attached to a record, works out which
+requirements they satisfy, and reports what is still outstanding. The
+`tierDocumentScan` LWC is the front end: one button, then a list.
+
+It was built for mortgage origination, where the gap between approved and
+clear-to-close is almost entirely documents nobody has sent. It is not
+mortgage-specific — any `Tier_List_Item__c` carrying
+`Document_Keywords__c` takes part, whatever the programme.
+
+### What it can actually read
+
+This is the part worth being precise about, because it sets what the feature
+is worth. **Apex cannot parse PDF, DOCX or scanned images.** There is no
+decoder for them in the language and no OCR in the runtime. So the scanner
+works at two levels and always says which one produced a result:
+
+| Level | Applies to | What a match means |
+|---|---|---|
+| **File body** | `txt` `csv` `tsv` `json` `xml` `htm` `html` `md` `log` `eml` `rtf` `yaml` `yml` | The bytes were decoded and searched. An `Extraction_Pattern__c` can pull a figure straight out of the content. A real extraction. |
+| **File metadata** | everything else, PDFs included | Only the name, title, description and any platform-populated `TextPreview` were searched. The document *arrived*. Nothing is known about what is inside it. |
+
+A requirement matched on metadata alone comes back flagged **Check this**,
+and `Extraction_Notes__c` records which level the match came from. That
+distinction is the feature. A processor chasing a borrower needs to tell
+apart:
+
+- no bank statement at all
+- a bank statement that arrived as a PDF nobody can read
+- a bank statement that *was* read and showed $38,260 against a $42,000
+  requirement
+
+All three are "missing information". Only the third one has a number.
+
+### Putting real extraction behind the binary formats
+
+Have whatever does the OCR — Einstein, an Agentforce action, an external
+service — write its output back to the file's `ContentVersion.Description`,
+or attach the extracted text as a second file. Both are searched, so nothing
+in this repo needs to change to pick it up. That seam is deliberate: the
+scanner's job is matching and reporting, not decoding.
+
+### Matching rules
+
+`Document_Keywords__c` is a comma-separated list; **any single** term
+matching is enough. Matching is case-insensitive and substring-based, across
+the file name, title, description, preview and decoded body.
+
+For **Checkbox** items, a keyword match sets `Completed__c`.
+
+For **Numeric** items a keyword match is *not* enough, because the
+requirement is a figure rather than a document. The scanner needs
+`Extraction_Pattern__c` to match as well — a regex with exactly one capture
+group around the number:
+
+```
+Gross pay[^0-9]{0,20}([0-9,]+(?:\.[0-9]{2})?)
+```
+
+Commas and currency symbols are stripped from the capture before parsing.
+The pattern runs against the original-case text, so use an inline `(?i)` if
+you want it case-insensitive. A bad regex is treated as a data problem: it is
+caught and reported through the notes rather than failing the scan.
+
+### Two guarantees
+
+**It only ever marks things done.** A requirement a person ticked by hand
+survives a scan that finds no evidence for it. There is no path through the
+code that un-ticks anything.
+
+**It ignores items with no keywords.** Those come back flagged
+**Needs a person**, with `Last_Scanned__c` left null so they do not look as
+though they were checked. Judgement calls stay with whoever made them.
+
+### Where it looks
+
+Files linked to the record the component sits on, plus the tier's own
+`Account__c`, `Contact__c` and `Related_Record_Id__c`. A mortgage tier
+normally lives on the Case the borrower emails into, but the W-2 often gets
+dropped on the Account, so both are swept.
+
+Both storage models are read: **Files** (`ContentDocument`) and the legacy
+**`Attachment`** object. Modern orgs put email-to-case attachments in Files;
+orgs with the legacy setting still create `Attachment` rows, and a loan file
+is exactly the kind of long-lived record that accumulates some of each.
+
+### Limits
+
+Bodies are decoded in a second query filtered by extension and size, so the
+PDFs are never pulled into heap. Ceilings are at the top of the class:
+500 KB per file, 3 MB per scan, 200 files per pass. Raise them and watch the
+heap limit rather than the SOQL one.
 
 ---
 
@@ -372,8 +508,14 @@ with it.
 sf org assign permset --name Tier_Progress_User --target-org <alias>
 ```
 
-The permission set grants both objects, every field, the `TierProgressController`
-class and the two tabs. Without it the ring renders its error state.
+The permission set grants both objects, every field, both Apex classes
+(`TierProgressController` and `TierDocumentScanner`) and the two tabs.
+Without it the ring renders its error state.
+
+The six document-scanning fields are granted **editable**, not read-only.
+`TierDocumentScanner` runs its SOQL and DML in user mode, so a read-only
+grant would make the scan fail for everyone who is not an administrator —
+and fail quietly, since the tests all run as an admin and would stay green.
 
 ---
 
@@ -384,14 +526,17 @@ class and the two tabs. Without it the ring renders its error state.
 | `seed-tier-programs.apex` | **Yes** — matches Accounts by name | Three Accounts, one per programme, 27 requirements |
 | `seed-tier-progress.apex` | **Yes** | The Partner example only, if that is all you need |
 | `seed-techco-onboarding.apex` | **No** — targets a hard-coded Account id | One Commercial Banking onboarding climb |
+| `seed-rocket-mortgage.apex` | **Yes** — matches by name, degrades if Case insert fails | A borrower, a mortgage climb, 13 conditions **and five real attached files** |
 
 ```bash
 sf apex run --file scripts/apex/seed-tier-programs.apex --target-org <alias>
 ```
 
-All three are idempotent: Accounts and Tiers are matched and reused, child
+All of them are idempotent: Accounts and Tiers are matched and reused, child
 items are deleted and reinserted, so re-running after edits leaves no
-duplicates.
+duplicates. `seed-rocket-mortgage.apex` also removes the files it created
+last time, matched by title *and* by being linked to the seeded record, so it
+never touches a file somebody else uploaded.
 
 ### What `seed-tier-programs.apex` produces
 
@@ -421,24 +566,81 @@ Implementation 60%, Integration 0%. The zero is deliberate: none of the
 treasury file-transmission work can start before the master agreement is
 executed, so the ring shows the blocker rather than burying it.
 
+### `seed-rocket-mortgage.apex`
+
+Seeds **Dana Whitfield**, Prequalified → Verified Approval, with 13
+conditions across Borrower / Assets / Property — and attaches five files, so
+the scanner has something real to read.
+
+The documents are chosen to produce every outcome the scanner can report:
+
+| File | Format | What happens |
+|---|---|---|
+| `PayStub_Nov2025.txt` | readable | Body decoded; `Gross pay 7,450.00` extracted against a 7,200 target → **satisfied** |
+| `W2_2024.txt` | readable | Body decoded, keyword hit → **satisfied** |
+| `BankStatement_Oct2025.txt` | readable | `Ending balance 38,260.14` extracted against a 42,000 target → **still outstanding, with a number** |
+| `PurchaseAgreement_Signed.pdf` | unreadable | Name-only match → satisfied but flagged **Check this** |
+| `DriversLicense_Front.jpg` | unreadable | Name-only match → satisfied but flagged **Check this** |
+
+Six conditions have no file at all: employment verification, gift letter,
+retirement statement, appraisal, insurance binder, title commitment.
+
+That spread is the point of the demo. The interesting output is not a
+percentage, it is that "missing information" turns out to be three different
+problems needing three different follow-ups — a document that never arrived,
+one that arrived in a format nobody can read, and one that was read and came
+up $3,739.86 short.
+
+The script runs the scan itself and prints the result, so you can see it work
+without opening a browser. Set `RUN_SCAN_NOW = false` at the top to seed the
+"nothing scanned yet" state instead, which is the better starting point if
+you are demoing the button live. Re-running the script resets either way.
+
+It tries to create a Case for the documents to hang off, and falls back to
+the Account if that fails — some demo orgs carry packaged automation on Case
+creation that errors on an Apex insert, and a seed script should not die of
+it. The debug log says which one it used.
+
 ---
 
 ## Running the tests
 
-25 tests covering the weighted maths, category-to-ring grouping, every
-record-resolution branch, the outstanding-list copy, hex colour
-normalisation, and the programme/level validation rule.
+Two suites.
+
+`TierProgressControllerTest` — 25 tests covering the weighted maths,
+category-to-ring grouping, every record-resolution branch, the
+outstanding-list copy, hex colour normalisation, and the programme/level
+validation rule.
+
+`TierDocumentScannerTest` — 16 tests covering both levels the scanner works
+at: a decoded file body with a figure extracted from it, and a name-only
+match on a format Apex cannot read. Also the two guarantees — that a human
+tick survives a scan with no evidence, and that an item without keywords is
+left alone with `Last_Scanned__c` null.
 
 ```bash
 # As part of a deploy
 sf project deploy start --source-dir force-app \
-  --test-level RunSpecifiedTests --tests TierProgressControllerTest \
+  --test-level RunSpecifiedTests \
+  --tests TierProgressControllerTest TierDocumentScannerTest \
   --target-org <alias>
 
 # Or on their own, once the classes are in the org
-sf apex run test --tests TierProgressControllerTest \
-  --result-format human --wait 10 --target-org <alias>
+sf apex run test --class-names TierProgressControllerTest \
+  --class-names TierDocumentScannerTest \
+  --result-format human --code-coverage --wait 20 --target-org <alias>
 ```
+
+Neither suite inserts a `Case`. Both reach the same code paths through an
+Account, because a `Case` insert drags in whatever automation the org has on
+Case creation — which is what broke three tests in a demo org carrying a
+packaged Case flow.
+
+**A deploy skips tests when no Apex changed.** If `project deploy start`
+reports `Running Tests - Skipped` and `Total: 0`, check the component table:
+classes listed as `Unchanged` mean there was nothing to compile, so
+`RunSpecifiedTests` had nothing to validate. Run the tests on their own
+instead.
 
 `sf apex run test` only works **after** a successful deploy. Running it
 against an org that has only had a *validation* gives
@@ -531,6 +733,16 @@ Things that are the way they are for a reason:
   matches every row where the field is blank.
 - **`RingData.categories`** exists so a merged `Other` arc still filters
   correctly. It is not redundant with `key`.
+- **`TierProgressController.resolveTierId` is public**, not private, so
+  `TierDocumentScanner` lands on the same tier the ring is showing.
+  Duplicating the resolution would let the two drift, and a scanner ticking
+  items on a different tier than the ring reads is worse than no scanner.
+- **`ContentVersion.VersionData` is fetched in a second query**, filtered by
+  extension and size. Putting it in the first query would pull every byte of
+  every attached PDF into heap just to throw it away.
+- **The scanner never un-ticks anything.** There is no code path that sets
+  `Completed__c` to false, and that is load-bearing: a human tick has to
+  survive a scan that finds no evidence for it.
 
 ---
 
@@ -567,7 +779,8 @@ Nothing in the LWC depends on this field; it exists for reporting.
 Confirmed working in a live org (source API v62, deployed through the v68
 SOAP API, 37/37 components):
 
-- Both custom objects and all 26 fields
+- Both custom objects and 26 of the 32 fields — the six document-scanning
+  fields came later and are in the gaps below
 - The roll-up summaries, including the formula-checkbox filter on
   `Items_Outstanding__c`
 - The `Level_Matches_Program` validation rule
@@ -580,13 +793,25 @@ SOAP API, 37/37 components):
 
 Known gaps:
 
-- 22 of the 25 tests passed on that run. The three generic-pointer tests
-  failed on an `insert` of a `Case`, because the org carried a packaged
-  flow on Case creation that errored before the assertion was reached —
-  nothing to do with this code. Those tests have since been rewritten to
-  use synthetic ids and no DML on `Case`, which removes the dependency on
-  org automation entirely. **That rewrite has not itself been run against
-  an org yet.**
+- **Nothing in the Mortgage programme or the document scanner has been run
+  against an org.** That covers `TierDocumentScanner`, its 16 tests, the
+  `tierDocumentScan` LWC, `seed-rocket-mortgage.apex`, the six new fields
+  and the Mortgage picklist values. It has had a static pass for the error
+  classes that have broken deploys here before — the 255-character caps, a
+  double hyphen inside an XML comment, XML well-formedness, template-to-JS
+  drift in the LWC — and all of that is clean. None of it is a substitute
+  for a deploy.
+- 22 of the 25 controller tests passed on the live run. The three
+  generic-pointer tests failed on an `insert` of a `Case`, because the org
+  carried a packaged flow on Case creation that errored before the
+  assertion was reached — nothing to do with this code. Those tests have
+  since been rewritten to use synthetic ids and no DML on `Case`, which
+  removes the dependency on org automation entirely. **That rewrite has not
+  itself been run against an org yet.**
+- `ContentDocumentLink` is queried `WITH USER_MODE`. That is the correct
+  mode for the job, but `ContentDocumentLink` has more SOQL restrictions
+  than most objects, so it is the first thing to check if the scanner throws
+  on a real org.
 - `Related_Record_Id__c` resolution therefore still rests on unit tests
   with no live confirmation.
 - The Person Account branch is untested — it needs an org with Person

@@ -1,0 +1,118 @@
+<template>
+    <lightning-card title="Document checklist" icon-name="standard:document">
+        <div class="tds-body">
+
+            <div class="tds-actions">
+                <lightning-button
+                    label={buttonLabel}
+                    variant="brand"
+                    disabled={loading}
+                    onclick={handleScan}></lightning-button>
+                <template lwc:if={summary}>
+                    <p class="tds-summary">{summary}</p>
+                </template>
+            </div>
+
+            <template lwc:if={loading}>
+                <div class="tds-spinner">
+                    <lightning-spinner
+                        alternative-text="Reading the attached files"
+                        size="small"></lightning-spinner>
+                </div>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <p class="tds-error" role="alert">{errorMessage}</p>
+            </template>
+
+            <template lwc:if={hasRun}>
+
+                <template lwc:if={changedNote}>
+                    <p class="tds-changed">{changedNote}</p>
+                </template>
+
+                <template lwc:if={allSatisfied}>
+                    <p class="tds-clear">
+                        Every requirement on this file is satisfied. Nothing to chase.
+                    </p>
+                </template>
+
+                <template lwc:if={hasMissing}>
+                    <h3 class="tds-heading">Still needed</h3>
+                    <ul class="tds-list">
+                        <template for:each={missingRows} for:item="row">
+                            <li key={row.key} class="tds-item">
+                                <div class="tds-item__head">
+                                    <span class="tds-item__label">{row.label}</span>
+                                    <template lwc:if={row.badge}>
+                                        <span class={row.badgeClass}>{row.badge}</span>
+                                    </template>
+                                </div>
+                                <p class="tds-item__meta">{row.category} · {row.remaining}</p>
+                                <template lwc:if={row.howToComplete}>
+                                    <p class="tds-item__how">{row.howToComplete}</p>
+                                </template>
+                                <template lwc:if={row.hasEvidence}>
+                                    <p class="tds-item__evidence">
+                                        Arrived as {row.evidenceFileName}, but not enough on its own.
+                                    </p>
+                                </template>
+                                <template lwc:if={row.notes}>
+                                    <p class="tds-item__notes">{row.notes}</p>
+                                </template>
+                            </li>
+                        </template>
+                    </ul>
+                </template>
+
+                <template lwc:if={hasUnrecognised}>
+                    <h3 class="tds-heading">Attached but unrecognised</h3>
+                    <ul class="tds-plain">
+                        <template for:each={unrecognised} for:item="name">
+                            <li key={name} class="tds-plain__row">{name}</li>
+                        </template>
+                    </ul>
+                    <p class="tds-hint">
+                        These matched no requirement. Either they are not part of the file, or a
+                        requirement is missing the keyword that would catch them.
+                    </p>
+                </template>
+
+                <template lwc:if={hasSatisfied}>
+                    <button class="tds-toggle" onclick={handleToggleSatisfied}>
+                        {satisfiedToggleLabel}
+                    </button>
+                    <template lwc:if={showSatisfied}>
+                        <ul class="tds-list">
+                            <template for:each={satisfiedRows} for:item="row">
+                                <li key={row.key} class="tds-item tds-item_done">
+                                    <div class="tds-item__head">
+                                        <span class="tds-item__label">{row.label}</span>
+                                        <template lwc:if={row.badge}>
+                                            <span class="tds-badge tds-badge_review">{row.badge}</span>
+                                        </template>
+                                    </div>
+                                    <template lwc:if={row.hasEvidence}>
+                                        <p class="tds-item__evidence">{row.evidenceFileName}</p>
+                                    </template>
+                                    <template lwc:if={row.notes}>
+                                        <p class="tds-item__notes">{row.notes}</p>
+                                    </template>
+                                </li>
+                            </template>
+                        </ul>
+                    </template>
+                </template>
+
+            </template>
+
+            <template lwc:if={showIntro}>
+                <p class="tds-hint">
+                    Reads the files on this record, matches them against the tier checklist,
+                    and lists what is still outstanding.
+                </p>
+            </template>
+
+        </div>
+    </lightning-card>
+</template>

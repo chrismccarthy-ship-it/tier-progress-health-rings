@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Extraction_Pattern__c</fullName>
+    <label>Extraction Pattern</label>
+    <description>Regular expression with exactly one capture group, used on Numeric items to pull a figure out of the document text and write it to Current_Value__c. Example: "Gross pay YTD[^0-9]{0,20}([0-9,]+(?:\.[0-9]{2})?)". Commas and currency symbols are stripped from the captured text before it is parsed. Ignored on Checkbox items, and ignored when no document text could be read.</description>
+    <inlineHelpText>Regex with one capture group around the number to read. Numeric items only.</inlineHelpText>
+    <type>Text</type>
+    <length>255</length>
+    <required>false</required>
+    <unique>false</unique>
+    <trackTrending>false</trackTrending>
+</CustomField>

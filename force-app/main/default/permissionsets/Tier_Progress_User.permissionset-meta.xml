@@ -6,6 +6,7 @@
     <license>Salesforce</license>
 
     <classAccesses><apexClass>TierProgressController</apexClass><enabled>true</enabled></classAccesses>
+    <classAccesses><apexClass>TierDocumentScanner</apexClass><enabled>true</enabled></classAccesses>
 
     <objectPermissions>
         <object>Tier__c</object>
@@ -53,6 +54,17 @@
     <fieldPermissions><field>Tier_List_Item__c.Weight__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
     <fieldPermissions><field>Tier_List_Item__c.Sequence__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
     <fieldPermissions><field>Tier_List_Item__c.How_To_Complete__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+
+    <!-- Tier_List_Item__c — document scanning. Editable because
+         TierDocumentScanner updates its SOQL and DML in user mode, so a
+         read-only grant here would make the scan fail for everyone who is
+         not an administrator, and fail quietly. -->
+    <fieldPermissions><field>Tier_List_Item__c.Document_Keywords__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Tier_List_Item__c.Extraction_Pattern__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Tier_List_Item__c.Evidence_File_Id__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Tier_List_Item__c.Evidence_File_Name__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Tier_List_Item__c.Extraction_Notes__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
+    <fieldPermissions><field>Tier_List_Item__c.Last_Scanned__c</field><editable>true</editable><readable>true</readable></fieldPermissions>
 
     <!-- Tier_List_Item__c — derived, read-only by definition -->
     <fieldPermissions><field>Tier_List_Item__c.Progress_Percent__c</field><editable>false</editable><readable>true</readable></fieldPermissions>

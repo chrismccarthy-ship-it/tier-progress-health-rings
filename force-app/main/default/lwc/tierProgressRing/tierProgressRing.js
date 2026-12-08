@@ -26,6 +26,10 @@ const CATEGORY_COLORS = {
     // Commercial Banking ladder reuses Compliance, so its own two follow on
     Implementation: '#0176d3',
     Integration: '#9050e9',
+    // Mortgage ladder, same three hues in the same order as the others
+    Borrower: '#0176d3',
+    Assets: '#2e844a',
+    Property: '#9050e9',
     Other: '#fe9339',
     General: '#0176d3'
 };
@@ -54,7 +58,14 @@ const TIER_COLORS = {
     // Commercial Banking - treasury onboarding stages
     Applicant: '#7d8b96',
     Onboarding: '#0176d3',
-    'Treasury Live': '#2e844a'
+    'Treasury Live': '#2e844a',
+    // Mortgage - origination milestones, grey through to funded green
+    'Application Started': '#7d8b96',
+    Prequalified: '#8b9cb3',
+    'Verified Approval': '#0176d3',
+    'Conditional Approval': '#5867e8',
+    'Clear to Close': '#fe9339',
+    Funded: '#2e844a'
 };
 const DEFAULT_TIER_COLOR = '#0176d3';
 

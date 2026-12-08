@@ -1,0 +1,173 @@
+/*
+ * Colours come from SLDS global styling hooks with a literal fallback.
+ *
+ * Do NOT reach for prefers-color-scheme here. Lightning renders its own
+ * theme regardless of the operating system setting, so a dark-mode block
+ * matches the OS while the page around it stays light — which is how the
+ * ring ended up with light text on a white card. The hooks follow the
+ * theme Lightning actually applied.
+ */
+:host {
+    --tds-text: var(--slds-g-color-neutral-base-10, #181818);
+    --tds-text-weak: var(--slds-g-color-neutral-base-30, #5c5c5c);
+    --tds-border: var(--slds-g-color-border-base-1, #e5e5e5);
+    --tds-surface-weak: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    --tds-brand: var(--slds-g-color-brand-base-50, #0176d3);
+    --tds-warning: var(--slds-g-color-warning-base-40, #a86403);
+    --tds-success: var(--slds-g-color-success-base-50, #2e844a);
+    --tds-error: var(--slds-g-color-error-base-40, #ba0517);
+}
+
+.tds-body {
+    padding: 0 1rem 1rem;
+    color: var(--tds-text);
+}
+
+.tds-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.tds-summary {
+    font-size: 0.8125rem;
+    color: var(--tds-text-weak);
+}
+
+.tds-spinner {
+    position: relative;
+    min-height: 2.5rem;
+}
+
+.tds-changed {
+    font-size: 0.8125rem;
+    color: var(--tds-success);
+    margin-bottom: 0.5rem;
+}
+
+.tds-clear {
+    font-size: 0.875rem;
+    color: var(--tds-success);
+    padding: 0.5rem 0;
+}
+
+.tds-error {
+    font-size: 0.8125rem;
+    color: var(--tds-error);
+    padding: 0.5rem 0;
+}
+
+.tds-hint {
+    font-size: 0.8125rem;
+    color: var(--tds-text-weak);
+    line-height: 1.4;
+}
+
+.tds-heading {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.0625em;
+    color: var(--tds-text-weak);
+    margin: 1rem 0 0.375rem;
+}
+
+.tds-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.tds-item {
+    border: 1px solid var(--tds-border);
+    border-left: 3px solid var(--tds-warning);
+    border-radius: 0.25rem;
+    padding: 0.5rem 0.625rem;
+}
+
+.tds-item_done {
+    border-left-color: var(--tds-success);
+}
+
+.tds-item__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.tds-item__label {
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.tds-item__meta {
+    font-size: 0.75rem;
+    color: var(--tds-text-weak);
+    margin-top: 0.125rem;
+}
+
+.tds-item__how,
+.tds-item__evidence,
+.tds-item__notes {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    margin-top: 0.25rem;
+}
+
+.tds-item__how {
+    color: var(--tds-text);
+}
+
+.tds-item__evidence,
+.tds-item__notes {
+    color: var(--tds-text-weak);
+}
+
+.tds-badge {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    padding: 0.0625rem 0.375rem;
+    border-radius: 0.75rem;
+    white-space: nowrap;
+}
+
+.tds-badge_review {
+    color: var(--tds-warning);
+    border: 1px solid var(--tds-warning);
+}
+
+.tds-badge_manual {
+    color: var(--tds-text-weak);
+    border: 1px solid var(--tds-border);
+    background: var(--tds-surface-weak);
+}
+
+.tds-plain {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.tds-plain__row {
+    font-size: 0.8125rem;
+    color: var(--tds-text-weak);
+}
+
+.tds-toggle {
+    margin-top: 1rem;
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.8125rem;
+    color: var(--tds-brand);
+    cursor: pointer;
+    text-align: left;
+}
+
+.tds-toggle:focus-visible {
+    outline: 2px solid var(--tds-brand);
+    outline-offset: 2px;
+}

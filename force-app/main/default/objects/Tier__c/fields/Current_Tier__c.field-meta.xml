@@ -103,6 +103,39 @@
                 <default>false</default>
                 <label>Treasury Live</label>
             </value>
+            <!-- Mortgage program: loan origination milestones, plus the
+                 pre-milestone state a borrower sits in once the application
+                 exists but nothing has been verified yet. -->
+            <value>
+                <fullName>Application Started</fullName>
+                <default>false</default>
+                <label>Application Started</label>
+            </value>
+            <value>
+                <fullName>Prequalified</fullName>
+                <default>false</default>
+                <label>Prequalified</label>
+            </value>
+            <value>
+                <fullName>Verified Approval</fullName>
+                <default>false</default>
+                <label>Verified Approval</label>
+            </value>
+            <value>
+                <fullName>Conditional Approval</fullName>
+                <default>false</default>
+                <label>Conditional Approval</label>
+            </value>
+            <value>
+                <fullName>Clear to Close</fullName>
+                <default>false</default>
+                <label>Clear to Close</label>
+            </value>
+            <value>
+                <fullName>Funded</fullName>
+                <default>false</default>
+                <label>Funded</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

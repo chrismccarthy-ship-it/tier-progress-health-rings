@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Document_Keywords__c</fullName>
+    <label>Document Keywords</label>
+    <description>Comma-separated terms that identify the document satisfying this requirement, e.g. "w-2,w2,wage and tax statement". TierDocumentScanner looks for any one of them in a file&apos;s name, title, description and extracted text, case-insensitively. Leave blank for a requirement a person has to tick by hand: the scanner only ever touches items that carry keywords, and it never un-ticks anything.</description>
+    <inlineHelpText>Terms that name the document, separated by commas. Any single match counts. Blank means the scanner ignores this item.</inlineHelpText>
+    <type>Text</type>
+    <length>255</length>
+    <required>false</required>
+    <unique>false</unique>
+    <trackTrending>false</trackTrending>
+</CustomField>

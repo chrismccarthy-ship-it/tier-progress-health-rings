@@ -21,11 +21,14 @@ public with sharing class TierProgressController {
 
     /** Rings render outermost-first in this order; anything else follows alphabetically. */
     private static final List<String> CATEGORY_ORDER = new List<String>{
-        // Partner ladder, then the Brokerage / Dealer ladder. A given tier
-        // only uses one family, so the two never compete for ring slots.
+        // One family per programme. A given tier only uses one of these
+        // groups, so they never compete for ring slots.
         'Adoption', 'Engagement', 'Advocacy',
         'Production', 'Compliance', 'Relationship',
-        'Implementation', 'Integration'
+        'Implementation', 'Integration',
+        // Mortgage: the order an underwriter clears a file in. Borrower
+        // first, because income and identity gate everything after them.
+        'Borrower', 'Assets', 'Property'
     };
 
     /**
@@ -153,10 +156,15 @@ public with sharing class TierProgressController {
      *      partner contact under a partner account normally wants to see
      *      the partner's progress.
      *
+     * Public because TierDocumentScanner has to land on the same tier the
+     * ring is showing. Duplicating this resolution there would let the two
+     * drift, and a scanner that ticked items on a different tier than the
+     * ring reads would be worse than no scanner.
+     *
      * @return null when nothing matches, so the LWC shows an empty state
      *         rather than an error.
      */
-    private static Id resolveTierId(Id recordId) {
+    public static Id resolveTierId(Id recordId) {
         String sobjectName = recordId.getSObjectType().getDescribe().getName();
 
         if (sobjectName == 'Tier__c') {

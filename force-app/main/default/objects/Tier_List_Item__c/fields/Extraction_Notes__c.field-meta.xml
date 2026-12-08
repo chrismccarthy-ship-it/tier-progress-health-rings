@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Extraction_Notes__c</fullName>
+    <label>Extraction Notes</label>
+    <description>What the scanner did on its last pass, and why. Records which keyword hit, whether the text came from the file body or only its name, and whether an extraction pattern matched. Deliberately written on misses as well as hits, because "no file matched" and "the file matched but its content could not be read" need different follow-up from a processor.</description>
+    <type>LongTextArea</type>
+    <length>2000</length>
+    <visibleLines>4</visibleLines>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+</CustomField>

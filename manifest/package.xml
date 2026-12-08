@@ -14,6 +14,8 @@
     <types>
         <members>TierProgressController</members>
         <members>TierProgressControllerTest</members>
+        <members>TierDocumentScanner</members>
+        <members>TierDocumentScannerTest</members>
         <name>ApexClass</name>
     </types>
     <types>
@@ -48,6 +50,12 @@
         <members>Tier_List_Item__c.Progress_Percent__c</members>
         <members>Tier_List_Item__c.Is_Complete__c</members>
         <members>Tier_List_Item__c.Weighted_Progress__c</members>
+        <members>Tier_List_Item__c.Document_Keywords__c</members>
+        <members>Tier_List_Item__c.Extraction_Pattern__c</members>
+        <members>Tier_List_Item__c.Evidence_File_Id__c</members>
+        <members>Tier_List_Item__c.Evidence_File_Name__c</members>
+        <members>Tier_List_Item__c.Extraction_Notes__c</members>
+        <members>Tier_List_Item__c.Last_Scanned__c</members>
         <name>CustomField</name>
     </types>
     <types>
@@ -61,6 +69,7 @@
     </types>
     <types>
         <members>tierProgressRing</members>
+        <members>tierDocumentScan</members>
         <name>LightningComponentBundle</name>
     </types>
     <types>

@@ -12,10 +12,11 @@
       &quot;Brokerage&quot;, &quot;|Registered Rep|Producer|Premier Producer|President&apos;s Council|Chairman&apos;s Circle|&quot;,
       &quot;Dealer&quot;,    &quot;|Approved Dealer|Preferred Dealer|Premier Dealer|Elite Dealer|President&apos;s Club|&quot;,
       &quot;Commercial Banking&quot;, &quot;|Applicant|Onboarding|Treasury Live|&quot;,
+      &quot;Mortgage&quot;,  &quot;|Prequalified|Verified Approval|Conditional Approval|Clear to Close|Funded|&quot;,
       &quot;&quot;),
     &quot;|&quot; &amp; TEXT(Next_Tier__c) &amp; &quot;|&quot;
   ))
 )</errorConditionFormula>
     <errorDisplayField>Next_Tier__c</errorDisplayField>
-    <errorMessage>That level does not belong to this programme. Partner: Silver to Diamond. Brokerage: Registered Rep to Chairman&apos;s Circle. Dealer: Approved Dealer to President&apos;s Club. Commercial Banking: Applicant to Treasury Live.</errorMessage>
+    <errorMessage>That level does not belong to this programme. Partner: Silver to Diamond. Brokerage: Registered Rep to Chairman&apos;s Circle. Dealer: Approved Dealer to President&apos;s Club. Commercial Banking: Applicant to Treasury Live. Mortgage: Prequalified to Funded.</errorMessage>
 </ValidationRule>

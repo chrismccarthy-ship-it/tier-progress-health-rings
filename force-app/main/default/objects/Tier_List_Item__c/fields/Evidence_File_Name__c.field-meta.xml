@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Evidence_File_Name__c</fullName>
+    <label>Evidence File</label>
+    <description>Name of the file the scanner accepted as satisfying this requirement. Written by TierDocumentScanner so a processor can see what the tick was based on rather than taking it on trust.</description>
+    <type>Text</type>
+    <length>255</length>
+    <required>false</required>
+    <unique>false</unique>
+    <trackTrending>false</trackTrending>
+</CustomField>

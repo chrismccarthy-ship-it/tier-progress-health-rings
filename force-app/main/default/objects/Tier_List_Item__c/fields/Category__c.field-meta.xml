@@ -50,6 +50,24 @@
                 <default>false</default>
                 <label>Integration</label>
             </value>
+            <!-- Mortgage tiers. A loan file is organised these three ways by
+                 the people who process it, so the rings match how an
+                 underwriter already thinks about the conditions. -->
+            <value>
+                <fullName>Borrower</fullName>
+                <default>false</default>
+                <label>Borrower</label>
+            </value>
+            <value>
+                <fullName>Assets</fullName>
+                <default>false</default>
+                <label>Assets</label>
+            </value>
+            <value>
+                <fullName>Property</fullName>
+                <default>false</default>
+                <label>Property</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
